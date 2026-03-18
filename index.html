@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>German Vocabulary</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: #e4e2da;
+    --text: #1a1917;
+    --muted: #6b6960;
+    --hint: #a8a49c;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; }
+
+  .app-shell { max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+  .app-header { margin-bottom: 2rem; }
+  .app-header h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+  .app-header p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; margin-bottom: 1.75rem; width: fit-content; }
+  .tab { padding: 7px 18px; border-radius: 7px; border: none; background: transparent; font-size: 14px; font-family: var(--font); cursor: pointer; color: var(--muted); font-weight: 500; transition: all 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--text); color: #fff; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Tags */
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; letter-spacing: 0.2px; }
+  .tag-DER { background: #FF9999; color: #7a0000; }
+  .tag-DAS { background: #FFFF99; color: #7a5c00; }
+  .tag-DIE { background: #99FFFF; color: #005f5f; }
+  .tag-VERB { background: #99FF99; color: #004400; }
+  .tag-ADV { background: #FFCC99; color: #7a3300; }
+
+  .word-hl { font-weight: 600; border-radius: 4px; padding: 1px 5px; }
+  .hl-DER { background: #FF9999; color: #7a0000; }
+  .hl-DAS { background: #FFFF99; color: #7a5c00; }
+  .hl-DIE { background: #99FFFF; color: #005f5f; }
+  .hl-VERB { background: #99FF99; color: #004400; }
+  .hl-ADV { background: #FFCC99; color: #7a3300; }
+
+  /* Stats */
+  .stats-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 600; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .search-input { flex: 1; min-width: 180px; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; font-family: var(--font); background: var(--surface); color: var(--text); outline: none; }
+  .search-input:focus { border-color: #aaa; }
+  .chip { padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--surface); color: var(--muted); font-family: var(--font); transition: all 0.12s; }
+  .chip:hover { border-color: #aaa; color: var(--text); }
+  .chip.active.c-DER { background: #FF9999; color: #7a0000; border-color: #FF9999; }
+  .chip.active.c-DAS { background: #FFFF99; color: #7a5c00; border-color: #FFFF99; }
+  .chip.active.c-DIE { background: #99FFFF; color: #005f5f; border-color: #99FFFF; }
+  .chip.active.c-VERB { background: #99FF99; color: #004400; border-color: #99FF99; }
+  .chip.active.c-ADV { background: #FFCC99; color: #7a3300; border-color: #FFCC99; }
+
+  /* Vocab cards */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .vocab-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .vocab-card .word { font-size: 15px; }
+  .vocab-card .translation { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--hint); font-size: 16px; padding: 4px 6px; border-radius: 6px; line-height: 1; flex-shrink: 0; }
+  .del-btn:hover { color: #cc2222; background: #fff0f0; }
+
+  /* Form */
+  .form-wrap { max-width: 480px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-row { margin-bottom: 12px; }
+  .form-row:last-of-type { margin-bottom: 0; }
+  .form-row label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  .form-row input, .form-row select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; font-family: var(--font); background: var(--bg); color: var(--text); outline: none; }
+  .form-row input:focus, .form-row select:focus { border-color: #aaa; background: var(--surface); }
+  .btn-primary { background: var(--text); color: #fff; border: none; padding: 10px 22px; border-radius: var(--radius); font-size: 14px; font-family: var(--font); font-weight: 500; cursor: pointer; margin-top: 16px; transition: opacity 0.15s; }
+  .btn-primary:hover { opacity: 0.8; }
+  .msg { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 20px; }
+
+  /* Flashcards */
+  .quiz-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding: 1rem 0; }
+  .fc-score { display: flex; gap: 20px; }
+  .fc-score span { font-size: 14px; color: var(--muted); }
+  .fc-score strong { color: var(--text); }
+  .fc-progress { font-size: 13px; color: var(--hint); }
+  .flashcard { width: 100%; max-width: 440px; min-height: 190px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2.5rem 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; text-align: center; transition: transform 0.12s, box-shadow 0.12s; }
+  .flashcard:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+  .fc-word { font-size: 28px; font-weight: 600; }
+  .fc-hint { font-size: 13px; color: var(--hint); margin-top: 10px; }
+  .fc-translation { font-size: 18px; color: var(--muted); margin-top: 14px; display: none; }
+  .flashcard.revealed .fc-translation { display: block; }
+  .fc-controls { display: flex; gap: 10px; }
+  .fc-controls button { padding: 9px 24px; border-radius: var(--radius); font-size: 14px; font-family: var(--font); font-weight: 500; cursor: pointer; transition: all 0.12s; }
+  .btn-wrong { border: 1px solid #FF9999; background: #fff5f5; color: #880000; }
+  .btn-wrong:hover { background: #FF9999; }
+  .btn-right { border: 1px solid #99FF99; background: #f5fff5; color: #004400; }
+  .btn-right:hover { background: #99FF99; }
+  .btn-start { background: var(--text); color: #fff; border: none; padding: 10px 28px; border-radius: var(--radius); font-size: 14px; font-family: var(--font); font-weight: 500; cursor: pointer; }
+
+  /* Export */
+  .export-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+  .export-wrap p { font-size: 14px; color: var(--muted); margin-bottom: 1rem; }
+  .export-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 9px 18px; border-radius: var(--radius); font-size: 14px; font-family: var(--font); font-weight: 500; cursor: pointer; transition: all 0.12s; }
+  .btn-outline:hover { border-color: #aaa; background: var(--bg); }
+  .export-preview { width: 100%; font-family: var(--mono); font-size: 12px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); resize: vertical; line-height: 1.6; }
+
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--hint); font-size: 14px; }
+
+  @media (max-width: 500px) {
+    .stats-bar { grid-template-columns: repeat(3, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .tabs { width: 100%; }
+    .tab { flex: 1; text-align: center; padding: 7px 8px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="app-header">
+    <h1>🇩🇪 German Vocabulary</h1>
+    <p>Your personal German word list — colour-coded by gender and type</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('vocab')">Vocabulary</button>
+    <button class="tab" onclick="switchTab('add')">Add word</button>
+    <button class="tab" onclick="switchTab('quiz')">Flashcards</button>
+    <button class="tab" onclick="switchTab('export')">Export</button>
+  </div>
+
+  <!-- VOCABULARY -->
+  <div id="tab-vocab" class="section active">
+    <div class="stats-bar" id="stats-bar"></div>
+    <div class="filter-bar">
+      <input class="search-input" type="text" placeholder="Search words or translations..." id="search-input" oninput="renderVocab()" />
+      <button class="chip c-DER" onclick="toggleFilter('DER')" id="chip-DER">Der</button>
+      <button class="chip c-DAS" onclick="toggleFilter('DAS')" id="chip-DAS">Das</button>
+      <button class="chip c-DIE" onclick="toggleFilter('DIE')" id="chip-DIE">Die</button>
+      <button class="chip c-VERB" onclick="toggleFilter('VERB')" id="chip-VERB">Verb</button>
+      <button class="chip c-ADV" onclick="toggleFilter('ADV')" id="chip-ADV">Adv</button>
+    </div>
+    <div class="card-grid" id="vocab-list"></div>
+  </div>
+
+  <!-- ADD WORD -->
+  <div id="tab-add" class="section">
+    <div class="form-wrap">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Category</label>
+          <select id="add-cat">
+            <option value="DER">Der (Männlich)</option>
+            <option value="DAS">Das (Neutral)</option>
+            <option value="DIE">Die (Weiblich)</option>
+            <option value="VERB">Verb</option>
+            <option value="ADV">Adverb</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>German word</label>
+          <input type="text" id="add-word" placeholder="e.g. Vortrag" />
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Translation</label>
+        <input type="text" id="add-translation" placeholder="e.g. presentazione, show" />
+      </div>
+      <button class="btn-primary" onclick="addWord()">Add word</button>
+      <div class="msg" id="add-msg"></div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div id="tab-quiz" class="section">
+    <div class="quiz-wrap">
+      <div class="fc-score">
+        <span>Correct: <strong id="fc-correct">0</strong></span>
+        <span>Wrong: <strong id="fc-wrong">0</strong></span>
+      </div>
+      <div class="fc-progress" id="fc-progress">—</div>
+      <div class="flashcard" id="flashcard" onclick="revealCard()">
+        <div class="fc-word" id="fc-word">Press Start</div>
+        <div class="fc-hint" id="fc-hint">to begin your session</div>
+        <div class="fc-translation" id="fc-translation"></div>
+      </div>
+      <div class="fc-controls" id="fc-controls" style="display:none;">
+        <button class="btn-wrong" onclick="markCard(false)">Wrong</button>
+        <button class="btn-right" onclick="markCard(true)">Correct</button>
+      </div>
+      <button class="btn-start" id="fc-start-btn" onclick="startQuiz()">Start flashcards</button>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div id="tab-export" class="section">
+    <div class="export-wrap">
+      <p>Copy your vocabulary to paste into Google Sheets, Excel, or any text editor.</p>
+      <div class="export-btns">
+        <button class="btn-primary" onclick="exportCSV()">Copy as CSV (Google Sheets)</button>
+        <button class="btn-outline" onclick="exportText()">Copy as plain text</button>
+      </div>
+      <label style="font-size:13px; color:var(--muted); display:block; margin-bottom:6px;">Preview</label>
+      <textarea class="export-preview" id="export-preview" rows="14" readonly></textarea>
+      <div class="msg" id="export-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var CATS = {
+  DER:  { label: 'Der',  prefix: 'Der'  },
+  DAS:  { label: 'Das',  prefix: 'Das'  },
+  DIE:  { label: 'Die',  prefix: 'Die'  },
+  VERB: { label: 'Verb', prefix: 'Verb' },
+  ADV:  { label: 'Adv',  prefix: 'Adv'  }
+};
+
+var DEFAULT_VOCAB = [
+  { id: 1,  cat: 'DER',  word: 'Vortrag',   translation: 'presentazione, show' },
+  { id: 2,  cat: 'DER',  word: 'Schaum',    translation: 'schiuma' },
+  { id: 3,  cat: 'DER',  word: 'Zeitpunkt', translation: 'punto preciso nel tempo' },
+  { id: 4,  cat: 'DAS',  word: 'Erlebnis',  translation: 'esperienza' },
+  { id: 5,  cat: 'DAS',  word: 'Stroh',     translation: 'balla di fieno' },
+  { id: 6,  cat: 'DAS',  word: 'Wunder',    translation: 'miracolo' },
+  { id: 7,  cat: 'DIE',  word: 'Bezahlung', translation: 'pagamento' },
+  { id: 8,  cat: 'DIE',  word: 'Weide',     translation: 'pascolo' },
+  { id: 9,  cat: 'DIE',  word: 'Seele',     translation: "l'anima, la psiche" },
+  { id: 10, cat: 'VERB', word: 'laufen',    translation: 'correre' },
+  { id: 11, cat: 'VERB', word: 'schreiben', translation: 'scrivere' },
+  { id: 12, cat: 'ADV',  word: 'schnell',   translation: 'velocemente' },
+  { id: 13, cat: 'ADV',  word: 'heute',     translation: 'oggi' }
+];
+
+var vocab = JSON.parse(localStorage.getItem('de_vocab') || 'null') || DEFAULT_VOCAB;
+var activeFilters = {};
+var fcDeck = [], fcIndex = 0, fcCorrect = 0, fcWrong = 0, fcStarted = false;
+
+function save() { localStorage.setItem('de_vocab', JSON.stringify(vocab)); }
+
+function switchTab(t) {
+  var tabs = ['vocab','add','quiz','export'];
+  tabs.forEach(function(name, i) {
+    document.querySelectorAll('.tab')[i].classList.toggle('active', name === t);
+    document.getElementById('tab-'+name).classList.toggle('active', name === t);
+  });
+  if (t === 'vocab') renderVocab();
+  if (t === 'export') renderExport();
+}
+
+function toggleFilter(cat) {
+  activeFilters[cat] = !activeFilters[cat];
+  document.getElementById('chip-'+cat).classList.toggle('active', !!activeFilters[cat]);
+  renderVocab();
+}
+
+function getFiltered() {
+  var q = (document.getElementById('search-input').value || '').toLowerCase();
+  var anyFilter = Object.values(activeFilters).some(Boolean);
+  return vocab.filter(function(v) {
+    return (!anyFilter || activeFilters[v.cat]) &&
+           (!q || v.word.toLowerCase().includes(q) || v.translation.toLowerCase().includes(q));
+  });
+}
+
+function renderStats() {
+  var counts = { DER:0, DAS:0, DIE:0, VERB:0, ADV:0 };
+  vocab.forEach(function(v) { counts[v.cat]++; });
+  var labels = { DER:'Männlich', DAS:'Neutral', DIE:'Weiblich', VERB:'Verben', ADV:'Adverbien' };
+  document.getElementById('stats-bar').innerHTML = Object.keys(counts).map(function(k) {
+    return '<div class="stat-box"><div class="stat-num">'+counts[k]+'</div><div class="stat-label">'+labels[k]+'</div></div>';
+  }).join('');
+}
+
+function renderVocab() {
+  renderStats();
+  var list = getFiltered();
+  var el = document.getElementById('vocab-list');
+  if (!list.length) { el.innerHTML = '<div class="empty">No words found.</div>'; return; }
+  el.innerHTML = list.map(function(v) {
+    return '<div class="vocab-card"><div><div class="word"><span class="word-hl hl-'+v.cat+'">'+CATS[v.cat].prefix+' '+v.word+'</span></div><div class="translation">'+v.translation+'</div></div><button class="del-btn" onclick="deleteWord('+v.id+')" title="Delete">&times;</button></div>';
+  }).join('');
+}
+
+function addWord() {
+  var cat = document.getElementById('add-cat').value;
+  var word = document.getElementById('add-word').value.trim();
+  var tr = document.getElementById('add-translation').value.trim();
+  var msg = document.getElementById('add-msg');
+  if (!word || !tr) { msg.textContent = 'Please fill in both fields.'; return; }
+  vocab.push({ id: Date.now(), cat: cat, word: word, translation: tr });
+  save();
+  document.getElementById('add-word').value = '';
+  document.getElementById('add-translation').value = '';
+  msg.textContent = 'Word added!';
+  setTimeout(function() { msg.textContent = ''; }, 2000);
+}
+
+function deleteWord(id) {
+  if (!confirm('Delete this word?')) return;
+  vocab = vocab.filter(function(v) { return v.id !== id; });
+  save();
+  renderVocab();
+}
+
+function startQuiz() {
+  fcDeck = vocab.slice().sort(function() { return Math.random() - 0.5; });
+  fcIndex = 0; fcCorrect = 0; fcWrong = 0; fcStarted = true;
+  document.getElementById('fc-correct').textContent = '0';
+  document.getElementById('fc-wrong').textContent = '0';
+  document.getElementById('fc-start-btn').style.display = 'none';
+  showCard();
+}
+
+function showCard() {
+  if (fcIndex >= fcDeck.length) {
+    document.getElementById('fc-word').textContent = 'Session complete!';
+    document.getElementById('fc-hint').textContent = 'Correct: '+fcCorrect+' / Wrong: '+fcWrong;
+    document.getElementById('fc-translation').style.display = 'none';
+    document.getElementById('fc-controls').style.display = 'none';
+    document.getElementById('fc-start-btn').style.display = 'block';
+    document.getElementById('fc-start-btn').textContent = 'Restart';
+    document.getElementById('fc-progress').textContent = 'Done!';
+    return;
+  }
+  var v = fcDeck[fcIndex];
+  var card = document.getElementById('flashcard');
+  card.classList.remove('revealed');
+  document.getElementById('fc-word').innerHTML = '<span class="word-hl hl-'+v.cat+'">'+CATS[v.cat].prefix+' '+v.word+'</span>';
+  document.getElementById('fc-hint').textContent = 'Tap to reveal translation';
+  document.getElementById('fc-translation').textContent = v.translation;
+  document.getElementById('fc-translation').style.display = 'none';
+  document.getElementById('fc-controls').style.display = 'none';
+  document.getElementById('fc-progress').textContent = 'Card '+(fcIndex+1)+' of '+fcDeck.length;
+}
+
+function revealCard() {
+  if (!fcStarted) return;
+  var card = document.getElementById('flashcard');
+  if (card.classList.contains('revealed')) return;
+  card.classList.add('revealed');
+  document.getElementById('fc-translation').style.display = 'block';
+  document.getElementById('fc-hint').textContent = '';
+  document.getElementById('fc-controls').style.display = 'flex';
+}
+
+function markCard(correct) {
+  if (correct) fcCorrect++; else fcWrong++;
+  document.getElementById('fc-correct').textContent = fcCorrect;
+  document.getElementById('fc-wrong').textContent = fcWrong;
+  fcIndex++;
+  showCard();
+}
+
+function renderExport() {
+  var csv = 'Category,German Word,Translation\n' + vocab.map(function(v) {
+    return CATS[v.cat].prefix+' '+v.word+',"'+v.translation.replace(/"/g,'""')+'"';
+  }).join('\n');
+  document.getElementById('export-preview').value = csv;
+}
+
+function exportCSV() {
+  renderExport();
+  navigator.clipboard.writeText(document.getElementById('export-preview').value).then(function() {
+    document.getElementById('export-msg').textContent = 'Copied! Paste directly into Google Sheets.';
+    setTimeout(function() { document.getElementById('export-msg').textContent = ''; }, 3000);
+  });
+}
+
+function exportText() {
+  var text = vocab.map(function(v) { return CATS[v.cat].prefix+' '+v.word+': '+v.translation; }).join('\n');
+  navigator.clipboard.writeText(text).then(function() {
+    document.getElementById('export-msg').textContent = 'Copied as plain text!';
+    setTimeout(function() { document.getElementById('export-msg').textContent = ''; }, 3000);
+  });
+}
+
+renderVocab();
+</script>
+</body>
+</html>
